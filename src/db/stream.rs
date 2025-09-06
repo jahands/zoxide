@@ -1,6 +1,6 @@
 use std::iter::Rev;
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::{fs, path};
 
 use glob::Pattern;
@@ -33,6 +33,10 @@ impl<'a> Stream<'a> {
                 continue;
             }
 
+            if !self.filter_by_git_repo(&dir.path) {
+                continue;
+            }
+
             if !self.filter_by_exclude(&dir.path) {
                 self.db.swap_remove(idx);
                 continue;
@@ -56,6 +60,19 @@ impl<'a> Stream<'a> {
     fn filter_by_base_dir(&self, path: &str) -> bool {
         match &self.options.base_dir {
             Some(base_dir) => Path::new(path).starts_with(base_dir),
+            None => true,
+        }
+    }
+
+    fn filter_by_git_repo(&self, path: &str) -> bool {
+        match &self.options.same_git_repo_root {
+            Some(root) => {
+                let candidate = util::git_repo_root(Path::new(path));
+                match candidate {
+                    Some(c_root) => &c_root == root,
+                    None => false,
+                }
+            }
             None => true,
         }
     }
@@ -129,6 +146,10 @@ pub struct StreamOptions {
     /// Only return directories within this parent directory
     /// Does not check if the path exists
     base_dir: Option<String>,
+
+    /// If set, only return directories that are inside the same Git repository
+    /// work tree as this path.
+    same_git_repo_root: Option<PathBuf>,
 }
 
 impl StreamOptions {
@@ -141,6 +162,7 @@ impl StreamOptions {
             resolve_symlinks: false,
             ttl: now.saturating_sub(3 * MONTH),
             base_dir: None,
+            same_git_repo_root: None,
         }
     }
 
@@ -170,6 +192,10 @@ impl StreamOptions {
 
     pub fn with_base_dir(mut self, base_dir: Option<String>) -> Self {
         self.base_dir = base_dir;
+        self
+    }
+    pub fn with_same_git_repo_root(mut self, root: Option<PathBuf>) -> Self {
+        self.same_git_repo_root = root;
         self
     }
 }

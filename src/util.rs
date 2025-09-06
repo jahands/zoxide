@@ -382,3 +382,32 @@ pub fn to_lowercase(s: impl AsRef<str>) -> String {
     let s = s.as_ref();
     if s.is_ascii() { s.to_ascii_lowercase() } else { s.to_lowercase() }
 }
+
+/// Return the Git repository work tree root for the given path, if any.
+///
+/// This walks up the directory tree from `path` looking for a `.git` entry.
+/// If a `.git` directory or file is found, the directory containing it is
+/// returned as the repository root. This handles regular repos, worktrees
+/// (where `.git` is a file pointing to the gitdir), submodules, and common
+/// symlink cases. On success, the returned path is canonicalized when
+/// possible for stable comparisons.
+pub fn git_repo_root(path: impl AsRef<Path>) -> Option<PathBuf> {
+    let mut p = path.as_ref();
+
+    // If `path` is a file, use its parent. If it's a dir, use it as-is.
+    // If it doesn't exist, we still walk its textual ancestors.
+    if p.is_file() {
+        p = p.parent()?;
+    }
+
+    for ancestor in p.ancestors() {
+        let dotgit = ancestor.join(".git");
+        // Check both file and directory to cover normal repos, submodules, and worktrees
+        if dotgit.is_dir() || dotgit.is_file() {
+            // Try to canonicalize for robust equality; fall back to the raw path
+            return canonicalize(ancestor).ok().or_else(|| Some(ancestor.to_path_buf()));
+        }
+    }
+
+    None
+}

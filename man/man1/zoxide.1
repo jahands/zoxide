@@ -99,6 +99,9 @@ the database. By default, this is set to 10000.
 .B _ZO_RESOLVE_SYMLINKS
 When set to 1, \fBz\fR will resolve symlinks before adding directories to
 the database.
+.TP
+.B _ZO_DONT_LEAVE_GIT_REPO
+When set to any non-empty value, and the current working directory is inside a Git repository, restricts \fBz\fR to only match directories within the same Git repository. Matching and ranking remain frecency-based among the filtered results. If no matches are found within the current repository, no results are returned. When unset or when the current directory is not inside a Git repository, matching is unmodified.
 .SH ALGORITHM
 .TP
 .B AGING

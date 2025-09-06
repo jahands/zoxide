@@ -60,3 +60,9 @@ pub fn maxage() -> Result<Rank> {
 pub fn resolve_symlinks() -> bool {
     env::var_os("_ZO_RESOLVE_SYMLINKS").is_some_and(|var| var == "1")
 }
+
+/// When set to any non-empty value, restricts query matches to the same Git
+/// repository as the current working directory (if inside a Git repo).
+pub fn dont_leave_git_repo() -> bool {
+    env::var_os("_ZO_DONT_LEAVE_GIT_REPO").map_or(false, |v| !v.is_empty())
+}

@@ -86,6 +86,16 @@ impl Query {
             options = options.with_exists(true).with_resolve_symlinks(resolve_symlinks);
         }
 
+        // Restrict to current Git repository when enabled and inside a repo
+        if config::dont_leave_git_repo() {
+            if let Ok(cwd) = util::current_dir() {
+                let root = util::git_repo_root(&cwd);
+                if let Some(root) = root {
+                    options = options.with_same_git_repo_root(Some(root));
+                }
+            }
+        }
+
         let stream = Stream::new(db, options);
         Ok(stream)
     }

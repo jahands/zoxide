@@ -460,6 +460,8 @@ Environment variables[^2] can be used for configuration. They must be set before
 - `_ZO_RESOLVE_SYMLINKS`
   - When set to 1, `z` will resolve symlinks before adding directories to the
     database.
+- `_ZO_DONT_LEAVE_GIT_REPO`
+  - When set to any non-empty value, and the current working directory is inside a Git repository, restricts `z` to only match directories within the same Git repository. Matching and ranking remain frecency-based among the filtered results. If no matches are found within the current repository, no results are returned. When unset or when the current directory is not inside a Git repository, matching is unmodified.
 
 ## Third-party integrations
 
